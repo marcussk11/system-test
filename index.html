@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Gestão Financeira e Pacientes</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: none;
+      border: 2px solid transparent;
+      color: white;
+      padding: 8px 15px;
+      cursor: pointer;
+      border-radius: 4px;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .nav-btn.active {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: white;
+    }
+
+    .main-content {
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Dashboard */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .card h3 {
+      margin: 0 0 10px 0;
+      color: #666;
+      font-size: 14px;
+      font-weight: normal;
+    }
+
+    .card .value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #2563eb;
+    }
+
+    /* Transações */
+    .transaction-list {
+      background: white;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .transaction-list h2 {
+      margin-top: 0;
+    }
+
+    .transaction-list div {
+      background: #f8f9fa;
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .transaction-list button {
+      background: #ff4444;
+      border: none;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .transaction-list button:hover {
+      background: #cc0000;
+    }
+
+    /* Pacientes */
+    .patient-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .patient-card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      transition: all 0.3s;
+      border: 2px solid transparent;
+    }
+
+    .patient-card:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      border-color: #2563eb;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal h2 {
+      margin-top: 0;
+    }
+
+    .modal-form label {
+      display: block;
+      margin: 15px 0 5px 0;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .modal-form input,
+    .modal-form select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .modal-form input:focus,
+    .modal-form select:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 5px rgba(37, 99, 235, 0.3);
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .modal-buttons button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+
+    .btn-save {
+      background: #2563eb;
+      color: white;
+    }
+
+    .btn-save:hover {
+      background: #1e40af;
+    }
+
+    .btn-cancel {
+      background: #e5e7eb;
+      color: #333;
+    }
+
+    .btn-cancel:hover {
+      background: #d1d5db;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .btn-primary:hover {
+      background: #1e40af;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 2000;
+    }
+
+    .toast-item {
+      background: #000;
+      color: #fff;
+      padding: 15px 20px;
+      margin: 5px 0;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      animation: slideIn 0.3s ease-in-out;
+    }
+
+    .toast-item.success {
+      background: #10b981;
+    }
+
+    .toast-item.error {
+      background: #ef4444;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    /* Patient Detail */
+    .patient-detail {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .patient-detail h2 {
+      margin-top: 0;
+    }
+
+    .btn-back {
+      background: #6b7280;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+
+    .btn-back:hover {
+      background: #4b5563;
+    }
+  </style>
+</head>
+<body>
+  <!-- Topbar -->
+  <div class="topbar">
+    <h1>💰 Gestor Financeiro</h1>
+    <div class="nav-buttons">
+      <button class="nav-btn active" data-tab="dashboard">📊 Dashboard</button>
+      <button class="nav-btn" data-tab="finances">💳 Finanças</button>
+      <button class="nav-btn" data-tab="patients">👥 Pacientes</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Dashboard Tab -->
+    <div id="tab-dashboard" class="tab-panel active">
+      <h2>Dashboard</h2>
+      <div class="cards-grid">
+        <div class="card">
+          <h3>Receita (Mês)</h3>
+          <div class="value" id="dashIncome">R$ 0,00</div>
+        </div>
+        <div class="card">
+          <h3>Despesa (Mês)</h3>
+          <div class="value" id="dashExpense">R$ 0,00</div>
+        </div>
+        <div class="card">
+          <h3>Saldo (Mês)</h3>
+          <div class="value" id="dashBalance">R$ 0,00</div>
+        </div>
+        <div class="card">
+          <h3>Total Pacientes</h3>
+          <div class="value" id="dashPatients">0</div>
+        </div>
+      </div>
+
+      <canvas id="financeChart" width="600" height="300" style="display: none;"></canvas>
+
+      <div class="transaction-list">
+        <h2>Últimas Transações</h2>
+        <div id="recentTransactions"></div>
+      </div>
+    </div>
+
+    <!-- Finances Tab -->
+    <div id="tab-finances" class="tab-panel">
+      <h2>Gerenciamento de Transações</h2>
+      <button class="btn-primary" id="btnAddTransaction">+ Nova Transação</button>
+      <button class="btn-primary" id="btnExportCsv">📥 Exportar CSV</button>
+      <div class="transaction-list">
+        <div id="finTransactionList"></div>
+      </div>
+    </div>
+
+    <!-- Patients Tab -->
+    <div id="tab-patients" class="tab-panel">
+      <div id="viewPatientList">
+        <h2>Pacientes</h2>
+        <button class="btn-primary" id="btnAddPatient">+ Novo Paciente</button>
+        <div class="patient-grid" id="patientGrid"></div>
+      </div>
+
+      <div id="viewPatientDetail" class="hidden">
+        <button class="btn-back" id="btnBackPatients">← Voltar</button>
+        <div class="patient-detail" id="patientInfoCard"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Transaction -->
+  <div id="modalTransaction" class="modal-overlay hidden">
+    <div class="modal">
+      <h2>Nova Transação</h2>
+      <form id="formTransaction" class="modal-form">
+        <label for="txnDescription">Descrição</label>
+        <input type="text" id="txnDescription" required>
+
+        <label for="txnValue">Valor</label>
+        <input type="number" id="txnValue" step="0.01" required>
+
+        <label for="txnType">Tipo</label>
+        <select id="txnType" required>
+          <option value="income">Receita</option>
+          <option value="expense">Despesa</option>
+        </select>
+
+        <label for="txnScope">Escopo</label>
+        <input type="text" id="txnScope" placeholder="Pessoal, Clínica, etc.">
+
+        <label for="txnCategory">Categoria</label>
+        <input type="text" id="txnCategory" placeholder="Alimentação, Saúde, etc.">
+
+        <label for="txnDate">Data</label>
+        <input type="date" id="txnDate" required>
+
+        <div class="modal-buttons">
+          <button type="button" class="btn-cancel" onclick="closeTransactionModal()">Cancelar</button>
+          <button type="submit" class="btn-save">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Patient -->
+  <div id="modalPatient" class="modal-overlay hidden">
+    <div class="modal">
+      <h2>Novo Paciente</h2>
+      <form id="formPatient" class="modal-form">
+        <label for="patientName">Nome</label>
+        <input type="text" id="patientName" required>
+
+        <div class="modal-buttons">
+          <button type="button" class="btn-cancel" onclick="closePatientModal()">Cancelar</button>
+          <button type="submit" class="btn-save">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast"></div>
+
+  <script>
+    // Storage utility with improved error handling
+    const storage = {
+      get: (k, d) => {
+        try {
+          const item = localStorage.getItem(k);
+          return item ? JSON.parse(item) : d;
+        } catch (e) {
+          console.error('Error reading from storage:', e);
+          return d;
+        }
+      },
+      set: (k, v) => {
+        try {
+          localStorage.setItem(k, JSON.stringify(v));
+        } catch (e) {
+          console.error('Error writing to storage:', e);
+        }
+      }
+    };
+
+    // Data
+    let transactions = storage.get('transactions', []);
+    let patients = storage.get('patients', []);
+
+    // Set today's date as default
+    document.getElementById('txnDate').valueAsDate = new Date();
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        // Remove active class from all buttons and panels
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(t => t.classList.remove('active'));
+
+        // Add active class to clicked button and corresponding panel
+        btn.classList.add('active');
+        const tabId = 'tab-' + btn.dataset.tab;
+        const tabPanel = document.getElementById(tabId);
+        if (tabPanel) {
+          tabPanel.classList.add('active');
+        }
+      };
+    });
+
+    // Format currency
+    const format = (value) => {
+      return new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      }).format(value);
+    };
+
+    // Update dashboard
+    function updateDashboard() {
+      let income = 0;
+      let expense = 0;
+
+      const now = new Date();
+      const currentMonth = now.getMonth();
+      const currentYear = now.getFullYear();
+
+      transactions.forEach(t => {
+        const txnDate = new Date(t.date);
+        if (txnDate.getMonth() === currentMonth && txnDate.getFullYear() === currentYear) {
+          if (t.type === 'income') {
+            income += t.value;
+          } else {
+            expense += t.value;
+          }
+        }
+      });
+
+      document.getElementById('dashIncome').innerText = format(income);
+      document.getElementById('dashExpense').innerText = format(expense);
+      document.getElementById('dashBalance').innerText = format(income - expense);
+      document.getElementById('dashPatients').innerText = patients.length;
+
+      renderChart();
+      renderRecent();
+    }
+
+    // Render recent transactions
+    function renderRecent() {
+      const container = document.getElementById('recentTransactions');
+      container.innerHTML = '';
+
+      const recent = transactions.slice(-5).reverse();
+      if (recent.length === 0) {
+        container.innerHTML = '<p style="color: #999;">Nenhuma transação ainda</p>';
+        return;
+      }
+
+      recent.forEach(t => {
+        const div = document.createElement('div');
+        div.textContent = `${t.description} - ${format(t.value)}`;
+        container.appendChild(div);
+      });
+    }
+
+    // Render chart (placeholder)
+    function renderChart() {
+      const canvas = document.getElementById('financeChart');
+      if (!canvas) return;
+
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Simple chart drawing
+      ctx.fillStyle = '#2563eb';
+      ctx.font = '16px sans-serif';
+      ctx.fillText('Gráfico de Finanças', 10, 30);
+      ctx.fillText('(Implementação básica)', 10, 60);
+    }
+
+    // Transaction handlers
+    const btnAddTransaction = document.getElementById('btnAddTransaction');
+    const formTransaction = document.getElementById('formTransaction');
+    const modalTransaction = document.getElementById('modalTransaction');
+
+    if (btnAddTransaction) {
+      btnAddTransaction.onclick = () => {
+        formTransaction.reset();
+        document.getElementById('txnDate').valueAsDate = new Date();
+        modalTransaction.classList.remove('hidden');
+      };
+    }
+
+    if (formTransaction) {
+      formTransaction.onsubmit = (e) => {
+        e.preventDefault();
+
+        const description = document.getElementById('txnDescription').value.trim();
+        const value = parseFloat(document.getElementById('txnValue').value);
+
+        if (!description || !value || value <= 0) {
+          showToast('Preencha todos os campos corretamente', 'error');
+          return;
+        }
+
+        transactions.push({
+          id: Date.now(),
+          description: description,
+          value: value,
+          type: document.getElementById('txnType').value,
+          scope: document.getElementById('txnScope').value,
+          category: document.getElementById('txnCategory').value,
+          date: document.getElementById('txnDate').value
+        });
+
+        storage.set('transactions', transactions);
+        modalTransaction.classList.add('hidden');
+        renderTransactions();
+        updateDashboard();
+        showToast('Transação salva! ✅', 'success');
+      };
+    }
+
+    function closeTransactionModal() {
+      modalTransaction.classList.add('hidden');
+    }
+
+    function renderTransactions() {
+      const container = document.getElementById('finTransactionList');
+      container.innerHTML = '';
+
+      if (transactions.length === 0) {
+        container.innerHTML = '<p style="color: #999;">Nenhuma transação ainda</p>';
+        return;
+      }
+
+      transactions.forEach(t => {
+        const div = document.createElement('div');
+        const btnDelete = document.createElement('button');
+        btnDelete.textContent = '🗑️';
+        btnDelete.style.marginLeft = 'auto';
+        btnDelete.onclick = () => deleteTransaction(t.id);
+
+        const span = document.createElement('span');
+        span.textContent = `${t.description} - ${format(t.value)}`;
+
+        div.appendChild(span);
+        div.appendChild(btnDelete);
+        container.appendChild(div);
+      });
+    }
+
+    function deleteTransaction(id) {
+      if (!confirm('Tem certeza que deseja excluir esta transação?')) return;
+
+      transactions = transactions.filter(t => t.id !== id);
+      storage.set('transactions', transactions);
+      renderTransactions();
+      updateDashboard();
+      showToast('Transação excluída! 🗑️', 'success');
+    }
+
+    // Patient handlers
+    const btnAddPatient = document.getElementById('btnAddPatient');
+    const formPatient = document.getElementById('formPatient');
+    const modalPatient = document.getElementById('modalPatient');
+
+    if (btnAddPatient) {
+      btnAddPatient.onclick = () => {
+        formPatient.reset();
+        modalPatient.classList.remove('hidden');
+      };
+    }
+
+    if (formPatient) {
+      formPatient.onsubmit = (e) => {
+        e.preventDefault();
+
+        const name = document.getElementById('patientName').value.trim();
+        if (!name) {
+          showToast('Digite um nome válido', 'error');
+          return;
+        }
+
+        patients.push({
+          id: Date.now(),
+          name: name,
+          entries: []
+        });
+
+        storage.set('patients', patients);
+        modalPatient.classList.add('hidden');
+        renderPatients();
+        updateDashboard();
+        showToast('Paciente adicionado! ✅', 'success');
+      };
+    }
+
+    function closePatientModal() {
+      modalPatient.classList.add('hidden');
+    }
+
+    function renderPatients() {
+      const container = document.getElementById('patientGrid');
+      container.innerHTML = '';
+
+      if (patients.length === 0) {
+        container.innerHTML = '<p style="color: #999;">Nenhum paciente cadastrado</p>';
+        return;
+      }
+
+      patients.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'patient-card';
+        div.textContent = p.name;
+        div.onclick = () => openPatient(p.id);
+        container.appendChild(div);
+      });
+    }
+
+    function openPatient(id) {
+      const patient = patients.find(p => p.id === id);
+      if (!patient) return;
+
+      document.getElementById('viewPatientList').classList.add('hidden');
+      document.getElementById('viewPatientDetail').classList.remove('hidden');
+
+      const infoCard = document.getElementById('patientInfoCard');
+      infoCard.innerHTML = `
+        <h3>${patient.name}</h3>
+        <p><strong>ID:</strong> ${patient.id}</p>
+        <p><strong>Total de registros:</strong> ${patient.entries.length}</p>
+      `;
+    }
+
+    const btnBackPatients = document.getElementById('btnBackPatients');
+    if (btnBackPatients) {
+      btnBackPatients.onclick = () => {
+        document.getElementById('viewPatientDetail').classList.add('hidden');
+        document.getElementById('viewPatientList').classList.remove('hidden');
+      };
+    }
+
+    // Export CSV
+    const btnExportCsv = document.getElementById('btnExportCsv');
+    if (btnExportCsv) {
+      btnExportCsv.onclick = () => {
+        if (transactions.length === 0) {
+          showToast('Nenhuma transação para exportar', 'error');
+          return;
+        }
+
+        let csv = 'Descrição,Valor,Tipo,Categoria,Data\n';
+        transactions.forEach(t => {
+          csv += `"${t.description}",${t.value},${t.type},"${t.category}",${t.date}\n`;
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'transacoes.csv';
+        link.click();
+        showToast('CSV exportado! 📥', 'success');
+      };
+    }
+
+    // Toast notifications
+    function showToast(msg, type = 'success') {
+      const toastContainer = document.getElementById('toast');
+      if (!toastContainer) return;
+
+      const toastItem = document.createElement('div');
+      toastItem.className = `toast-item ${type}`;
+      toastItem.textContent = msg;
+      toastContainer.appendChild(toastItem);
+
+      setTimeout(() => {
+        toastItem.remove();
+      }, 2500);
+    }
+
+    // Initialize
+    renderTransactions();
+    renderPatients();
+    updateDashboard();
+  </script>
+</body>
+</html>
